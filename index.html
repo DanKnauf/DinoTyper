@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dino Chase Typing Challenge</title>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="game-container">
+    <div class="hud-bar">
+      <span class="hud-stat">WPM: <span id="wpm-display">0</span></span>
+      <span class="hud-stat">GOAL: <span id="goal-display">10</span></span>
+      <span class="hud-stat">ACC: <span id="accuracy-display">100%</span></span>
+      <span class="hud-stat progress-bar">PROGRESS: <span class="prog-fill" id="progress-bar"></span> <span id="progress-percent">0%</span></span>
+      <span class="hud-stat warning hidden" id="danger-warning">!! REX CLOSE !!</span>
+    </div>
+
+    <canvas id="gameCanvas" width="700" height="240"></canvas>
+
+    <div class="typing-area" id="typingArea">
+      <p id="passageText" class="passage-text"></p>
+      <input
+        type="text"
+        id="typingInput"
+        class="typing-input"
+        autocomplete="off"
+        spellcheck="false"
+        aria-label="Type here"
+      >
+    </div>
+  </div>
+
+  <!-- Main Menu -->
+  <div id="menuModal" class="modal">
+    <div class="menu-content">
+      <h1 class="menu-title">DINO CHASE TYPING</h1>
+      <div class="menu-divider"></div>
+
+      <div class="menu-section">
+        <label class="menu-label">MY TYPING GOAL (WPM):</label>
+        <div class="wpm-input-row">
+          <button class="wpm-btn" id="wpmDecrement">−</button>
+          <input type="number" id="wpmInput" class="wpm-display" min="5" max="200" value="10">
+          <button class="wpm-btn" id="wpmIncrement">+</button>
+        </div>
+        <p class="menu-hint">Beginner? Try 5–10. Unsure? Try 30.</p>
+      </div>
+
+      <div class="menu-section">
+        <label class="menu-label">DIFFICULTY:</label>
+        <div class="difficulty-buttons">
+          <button class="difficulty-btn selected" data-difficulty="easy">EASY</button>
+          <button class="difficulty-btn" data-difficulty="medium">MEDIUM</button>
+          <button class="difficulty-btn" data-difficulty="hard">HARD</button>
+        </div>
+        <p class="difficulty-desc" id="difficultyDesc">The Rex is sleepy. Mistakes forgiven.</p>
+      </div>
+
+      <button id="startButton" class="start-button">▶ START GAME</button>
+
+      <div class="menu-footer">
+        <button class="menu-btn" id="howButton">HOW TO PLAY</button>
+        <button class="menu-btn" id="scoresButton">HIGH SCORES</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- How to Play -->
+  <div id="howModal" class="modal hidden">
+    <div class="modal-content">
+      <h2>HOW TO PLAY</h2>
+      <div class="modal-body">
+        <p><strong>Type the passage carefully.</strong> Every keystroke controls your survival.</p>
+        <p><strong>Type fast &amp; accurate!</strong> The faster you type, the more distance between you and the T-Rex.</p>
+        <p><strong>Mistakes are deadly.</strong> Each typo brings the Rex closer. Use Backspace to fix errors.</p>
+        <p><strong>If the Rex catches you — you get CHOMPED!</strong></p>
+        <p><strong>Reach the Jeep to win!</strong> Type the entire passage without stopping.</p>
+        <p><strong>Controls:</strong> Type to move • Backspace to fix • Escape to pause</p>
+      </div>
+      <button class="close-btn" id="closeHow">BACK</button>
+    </div>
+  </div>
+
+  <!-- High Scores -->
+  <div id="scoresModal" class="modal hidden">
+    <div class="modal-content">
+      <h2>HIGH SCORES</h2>
+      <div id="scoresTable" class="scores-table">
+        <p>No scores yet. Be the first!</p>
+      </div>
+      <button class="close-btn" id="closeScores">BACK</button>
+    </div>
+  </div>
+
+  <!-- Pause -->
+  <div id="pauseModal" class="modal hidden">
+    <div class="pause-content">
+      <h2 class="pause-title">PAUSED</h2>
+      <div class="pause-stats">
+        <p>WPM: <span id="pauseWpm">0</span></p>
+        <p>ACCURACY: <span id="pauseAcc">100%</span></p>
+        <p>PROGRESS: <span id="pauseProgress">0%</span></p>
+      </div>
+      <div class="pause-buttons">
+        <button class="pause-btn" id="resumeButton">RESUME</button>
+        <button class="pause-btn" id="restartButton">RESTART</button>
+        <button class="pause-btn" id="menuButton">MENU</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Countdown -->
+  <div id="countdownModal" class="modal hidden">
+    <div class="countdown-content">
+      <h1 id="countdownText">3</h1>
+    </div>
+  </div>
+
+  <!-- Score Screen -->
+  <div id="scoreModal" class="modal hidden">
+    <div class="score-content">
+      <h2 id="scoreTitle">YOU ESCAPED!</h2>
+      <div class="score-stats">
+        <p>WPM: <span id="scoreFinalWpm">0</span></p>
+        <p>ACCURACY: <span id="scoreFinalAcc">100%</span></p>
+        <p>SCORE: <span id="scoreFinalScore">0</span></p>
+        <p id="distanceStat" class="hidden">Made it: <span id="scoreFinalDistance">0</span>% of the way</p>
+      </div>
+      <div id="initialsPrompt" class="hidden">
+        <label>HIGH SCORE! Enter initials:</label>
+        <input type="text" id="initialsInput" maxlength="3" placeholder="???">
+        <button id="submitInitials">SUBMIT</button>
+      </div>
+      <div class="score-buttons">
+        <button class="score-btn" id="playAgainButton">PLAY AGAIN</button>
+        <button class="score-btn" id="changeDiffButton">CHANGE DIFFICULTY</button>
+        <button class="score-btn" id="menuScoreButton">MAIN MENU</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="passages.js"></script>
+  <script src="sprites.js"></script>
+  <script src="audio.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
